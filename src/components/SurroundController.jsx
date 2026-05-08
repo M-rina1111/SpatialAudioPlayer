@@ -31,15 +31,25 @@ const DraggableSpeaker = ({ position, onPositionChange, radius }) => {
     box.getCenter(center);
     clone.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
 
-    // 面が裏返っていて見えない（カリングされる）対策として両面描画をON
+    // 面が裏返っていて見えない対策および、暗い背景でも見えやすいように縁取り（アウトライン）を追加
     clone.traverse((child) => {
-      if (child.isMesh && child.material) {
-        // 複数マテリアル配列の場合と単体の場合両方に対応
-        if (Array.isArray(child.material)) {
-          child.material.forEach(m => m.side = THREE.DoubleSide);
-        } else {
-          child.material.side = THREE.DoubleSide;
+      if (child.isMesh) {
+        // 両面描画をON
+        if (child.material) {
+          if (Array.isArray(child.material)) {
+            child.material.forEach(m => m.side = THREE.DoubleSide);
+          } else {
+            child.material.side = THREE.DoubleSide;
+          }
         }
+        
+        // オブジェクトの輪郭（エッジ）を明るい色で縁取り
+        const edges = new THREE.EdgesGeometry(child.geometry);
+        const line = new THREE.LineSegments(
+          edges,
+          new THREE.LineBasicMaterial({ color: 0x64c8ff, linewidth: 2, transparent: true, opacity: 0.8 })
+        );
+        child.add(line);
       }
     });
 
