@@ -2,7 +2,7 @@
 import { useRef } from 'react';
 import { Play, Pause, Upload } from 'lucide-react';
 
-export const AudioPlayer = ({ onFileLoad, isPlaying, togglePlay, hasAudio, currentTime, duration, onSeek }) => {
+export const AudioPlayer = ({ onFileLoad, isPlaying, togglePlay, hasAudio, currentTime, duration, onSeek, volume, onVolumeChange }) => {
   const fileInputRef = useRef(null);
 
   const handleFileChange = (e) => {
@@ -46,20 +46,38 @@ export const AudioPlayer = ({ onFileLoad, isPlaying, togglePlay, hasAudio, curre
       </div>
 
       {hasAudio && (
-        <div style={{ marginTop: '1.5rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: 'rgba(255,255,255,0.7)' }}>
-            <span>{formatTime(currentTime)}</span>
-            <span>{formatTime(duration)}</span>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', marginTop: '1.5rem' }}>
+          {/* ボリュームコントロール */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: 'rgba(255,255,255,0.7)' }}>
+              <span>Volume</span>
+              <span>{Math.round(volume * 100)}%</span>
+            </div>
+            <input 
+              type="range" 
+              min="0" max="1" step="0.01" 
+              value={volume} 
+              onChange={(e) => onVolumeChange(parseFloat(e.target.value))}
+              style={{ width: '100%', margin: 0, cursor: 'pointer' }}
+            />
           </div>
-          <input 
-            type="range" 
-            min="0" 
-            max={duration || 100} 
-            step="0.1" 
-            value={currentTime} 
-            onChange={(e) => onSeek(parseFloat(e.target.value))}
-            style={{ width: '100%', margin: 0, cursor: 'pointer' }}
-          />
+
+          {/* シークバー */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: 'rgba(255,255,255,0.7)' }}>
+              <span>{formatTime(currentTime)}</span>
+              <span>{formatTime(duration)}</span>
+            </div>
+            <input 
+              type="range" 
+              min="0" 
+              max={duration || 100} 
+              step="0.1" 
+              value={currentTime} 
+              onChange={(e) => onSeek(parseFloat(e.target.value))}
+              style={{ width: '100%', margin: 0, cursor: 'pointer' }}
+            />
+          </div>
         </div>
       )}
 

@@ -5,10 +5,8 @@ import { OrbitControls, Text, Sphere, Box, ContactShadows, useFBX, Billboard } f
 import * as THREE from 'three';
 import speakerFbxUrl from '../model/3D/speaker.fbx?url';
 
-const RADIUS = 4; // コンストレイント半径
-
 // ドラッグ可能な音源（スピーカー）オブジェクト
-const DraggableSpeaker = ({ position, onPositionChange }) => {
+const DraggableSpeaker = ({ position, onPositionChange, radius }) => {
   const { camera, raycaster } = useThree();
   const [isDragging, setIsDragging] = useState(false);
   const speakerRef = useRef();
@@ -57,7 +55,7 @@ const DraggableSpeaker = ({ position, onPositionChange }) => {
     );
     raycaster.setFromCamera(mouse, camera);
 
-    const sphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), RADIUS);
+    const sphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), radius);
     let intersectPoint = new THREE.Vector3();
 
     // まず球との交差を判定（マウスが球の内側にある場合）
@@ -73,7 +71,7 @@ const DraggableSpeaker = ({ position, onPositionChange }) => {
 
     // ゼロ除算を回避し、半径RADIUSの球面上に正規化して投影
     if (intersectPoint.lengthSq() > 0.001) {
-      intersectPoint.normalize().multiplyScalar(RADIUS);
+      intersectPoint.normalize().multiplyScalar(radius);
       return intersectPoint;
     }
 
@@ -122,7 +120,7 @@ const DraggableSpeaker = ({ position, onPositionChange }) => {
   );
 };
 
-export const SurroundController = ({ position, onPositionChange }) => {
+export const SurroundController = ({ position, onPositionChange, radius, onRadiusChange }) => {
   return (
     <div id="three-canvas-container" className="glass-panel surround-section">
       <div style={{ position: 'absolute', top: '1.5rem', left: '1.5rem', zIndex: 10, pointerEvents: 'none' }}>
@@ -130,6 +128,25 @@ export const SurroundController = ({ position, onPositionChange }) => {
         <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.8rem', margin: '4px 0 0 0' }}>
           Drag speaker to move. Right-click to rotate camera.
         </p>
+      </div>
+
+      {/* 半径（距離）調整スライダー */}
+      <div style={{ 
+        position: 'absolute', bottom: '1.5rem', left: '1.5rem', right: '1.5rem', 
+        zIndex: 10, display: 'flex', alignItems: 'center', gap: '1rem',
+        background: 'rgba(0,0,0,0.3)', padding: '1rem', borderRadius: '12px',
+        backdropFilter: 'blur(8px)', border: '1px solid rgba(255,255,255,0.1)'
+      }}>
+        <span style={{ color: 'rgba(255,255,255,0.8)', fontSize: '0.9rem', whiteSpace: 'nowrap' }}>
+          距離 (Radius): {radius.toFixed(1)}m
+        </span>
+        <input 
+          type="range" 
+          min="1" max="10" step="0.1" 
+          value={radius} 
+          onChange={(e) => onRadiusChange(parseFloat(e.target.value))}
+          style={{ flex: 1, cursor: 'pointer' }}
+        />
       </div>
 
       <Canvas className="canvas-container" camera={{ position: [0, 4, 10], fov: 45 }}>
@@ -168,7 +185,7 @@ export const SurroundController = ({ position, onPositionChange }) => {
         </group>
 
         {/* 半球の軌道ガイドライン */}
-        <Sphere args={[RADIUS, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2]} position={[0, 0, 0]}>
+        <Sphere args={[radius, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2]} position={[0, 0, 0]}>
           <meshBasicMaterial color="#ffffff" wireframe transparent opacity={0.03} />
         </Sphere>
 
@@ -178,7 +195,7 @@ export const SurroundController = ({ position, onPositionChange }) => {
             <meshBasicMaterial color="#64c8ff" wireframe />
           </Box>
         }>
-          <DraggableSpeaker position={position} onPositionChange={onPositionChange} />
+          <DraggableSpeaker position={position} onPositionChange={onPositionChange} radius={radius} />
         </Suspense>
 
         {/* 床面（反射） */}

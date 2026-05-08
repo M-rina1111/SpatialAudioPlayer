@@ -2,7 +2,10 @@ import { CookieBanner } from './components/CookieBanner';
 import { AudioPlayer } from './components/AudioPlayer';
 import { Equalizer } from './components/Equalizer';
 import { SurroundController } from './components/SurroundController';
+import { ReverbController } from './components/ReverbController';
 import { useWebAudio } from './hooks/useWebAudio';
+import { useState } from 'react';
+import { getCookie, setCookie } from './utils/cookie';
 
 function App() {
   const {
@@ -18,8 +21,22 @@ function App() {
     hasAudio,
     currentTime,
     duration,
-    seekTo
+    seekTo,
+    sourceVolume,
+    setSourceVolume,
+    reverbParams,
+    setReverbParams
   } = useWebAudio();
+
+  const [constraintRadius, setConstraintRadius] = useState(() => {
+    const r = parseFloat(getCookie('constraintRadius', 4));
+    return isNaN(r) ? 4 : r;
+  });
+
+  const handleRadiusChange = (r) => {
+    setConstraintRadius(r);
+    setCookie('constraintRadius', r);
+  };
 
   return (
     <>
@@ -34,6 +51,8 @@ function App() {
             currentTime={currentTime}
             duration={duration}
             onSeek={seekTo}
+            volume={sourceVolume}
+            onVolumeChange={setSourceVolume}
           />
           <Equalizer 
             eqBands={EQ_BANDS} 
@@ -45,6 +64,12 @@ function App() {
         <SurroundController 
           position={position} 
           onPositionChange={updatePosition} 
+          radius={constraintRadius}
+          onRadiusChange={handleRadiusChange}
+        />
+        <ReverbController 
+          params={reverbParams}
+          onChange={setReverbParams}
         />
       </div>
     </>
